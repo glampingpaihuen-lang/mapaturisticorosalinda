@@ -52,7 +52,7 @@ a { text-decoration: none; }
 .distancia { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--verde); }
 
 /* ─────────── Mapa ─────────── */
-.mapa { position: absolute; inset: 0; background: var(--arena); }
+.mapa { position: absolute; inset: 0; background: #D8ECD3; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 
 .pin { width: 34px; height: 34px; padding: 0; border: none; background: none; }
@@ -698,3 +698,295 @@ a { text-decoration: none; }
 .movil .tarjeta__frase { font-size: 12px; margin-top: 1px; }
 .movil .tarjeta .distancia { font-size: 11px; }
 .movil .tarjeta__ir { width: 30px; height: 30px; }
+
+/* Pines de lugares con foto (mismo estilo del hotel) */
+.pin-foto { padding: 0; border: none; background: none; cursor: pointer; font: inherit; text-align: left; }
+.pin-foto .pin-hotel__circulo { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.pin-foto:hover .pin-hotel__circulo { transform: scale(1.05); }
+.pin-foto.pin--activo .pin-hotel__circulo { transform: scale(1.1); box-shadow: 0 0 0 4px rgba(30, 77, 64, 0.35), 0 8px 20px rgba(18, 41, 27, 0.35); }
+
+/* Nombre del pin escondido cuando choca con otro (aparece al acercar el mapa) */
+.pin-hotel__etiqueta { transition: opacity 0.2s ease; }
+.pin-hotel__etiqueta.etiqueta-oculta { opacity: 0; }
+
+/* Miniaturas de video: solo el triángulo de play, limpio y centrado */
+.galeria__mini--video::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.14); pointer-events: none; }
+.galeria__mini--video .galeria__play {
+  z-index: 1; width: auto; height: auto; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none;
+  left: 50%; top: 50%; transform: translate(-46%, -50%);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+  transition: transform 0.2s ease;
+}
+.galeria__mini--video .galeria__play svg { display: block; }
+.galeria__mini--video:hover .galeria__play { transform: translate(-46%, -50%) scale(1.12); }
+
+/* Pines pequeños (sin foto) siempre por encima de la etiqueta del hotel */
+.maplibregl-marker.pin { z-index: 4; }
+
+/* Triángulo de play en vidrio, como los botoncitos de arriba */
+.galeria__mini--video .galeria__play { filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45)); }
+.galeria__mini--video .galeria__play svg { position: relative; }
+.galeria__play-vidrio {
+  position: absolute; inset: 0;
+  clip-path: polygon(29% 19%, 88% 50%, 29% 81%);
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3);
+}
+
+/* Ilustración dentro de la bolita cuando el lugar aún no tiene foto */
+.pin-foto__arte { width: 100%; height: 100%; display: block; }
+
+/* ─────────── Pines compactos: el hotel un poco más grande; nombres siempre visibles ─────────── */
+.pin-hotel { width: 62px; height: 62px; }
+.pin-hotel__pulso { inset: -12px; }
+.pin-hotel__circulo { width: 62px; height: 62px; border-width: 3px; }
+.pin-hotel__insignia { left: 42px; top: 38px; width: 26px; height: 26px; border-width: 2px; }
+.pin-hotel__insignia svg { width: 14px; height: 14px; }
+.pin-foto, .pin-foto .pin-hotel__circulo { width: 52px; height: 52px; }
+.pin-foto .pin-hotel__insignia { left: 34px; top: 30px; width: 24px; height: 24px; }
+.pin-foto .pin-hotel__insignia svg { width: 13px; height: 13px; }
+
+.pin-hotel__etiqueta { gap: 3px; }
+.pin-hotel__etiqueta strong { font-size: 11px; padding: 4px 10px; border-width: 1.5px; letter-spacing: 0.3px; }
+.pin-hotel__etiqueta em { font-size: 11px; padding: 3px 9px; border-radius: 8px; }
+
+/* Lados donde puede ir el nombre */
+.pin-hotel__etiqueta.lado-der { left: calc(100% + 8px); right: auto; top: 50%; bottom: auto; transform: translateY(calc(-50% + var(--dy, 0px))); align-items: flex-start; }
+.pin-hotel__etiqueta.lado-izq { right: calc(100% + 8px); left: auto; top: 50%; bottom: auto; transform: translateY(-50%); align-items: flex-end; }
+.pin-hotel__etiqueta.lado-abajo { top: calc(100% + 6px); bottom: auto; left: 50%; right: auto; transform: translateX(calc(-50% + var(--dx, 0px))); align-items: center; }
+.pin-hotel__etiqueta.lado-arriba { bottom: calc(100% + 6px); top: auto; left: 50%; right: auto; transform: translateX(calc(-50% + var(--dx, 0px))); align-items: center; }
+.pin-hotel__etiqueta.etiqueta-oculta { opacity: 1; }
+
+/* Pines y nombres un poco más compactos para que quepan todos */
+.pin-hotel { width: 56px; height: 56px; }
+.pin-hotel__circulo { width: 56px; height: 56px; }
+.pin-hotel__insignia { left: 37px; top: 34px; width: 24px; height: 24px; }
+.pin-foto, .pin-foto .pin-hotel__circulo { width: 46px; height: 46px; }
+.pin-foto .pin-hotel__insignia { left: 29px; top: 27px; width: 22px; height: 22px; }
+.pin-foto .pin-hotel__insignia svg { width: 12px; height: 12px; }
+.pin-hotel__etiqueta { gap: 2px; }
+.pin-hotel__etiqueta strong { font-size: 10.5px; padding: 3px 9px; }
+.pin-hotel__etiqueta em { font-size: 10.5px; padding: 2px 8px; }
+
+/* Posiciones en diagonal */
+.pin-hotel__etiqueta.lado-der-abajo { left: calc(100% + 4px); right: auto; top: 55%; bottom: auto; transform: none; align-items: flex-start; }
+.pin-hotel__etiqueta.lado-izq-abajo { right: calc(100% + 4px); left: auto; top: 55%; bottom: auto; transform: none; align-items: flex-end; }
+.pin-hotel__etiqueta.lado-der-arriba { left: calc(100% + 4px); right: auto; bottom: 55%; top: auto; transform: none; align-items: flex-start; }
+.pin-hotel__etiqueta.lado-izq-arriba { right: calc(100% + 4px); left: auto; bottom: 55%; top: auto; transform: none; align-items: flex-end; }
+
+/* ─────────── Tarjetas del carrusel: estilo guía de viajes, elegante ─────────── */
+.movil .hoja .tarjeta.tarjeta--foto {
+  position: relative; flex: 0 0 min(250px, 68vw); height: 128px; padding: 0; overflow: hidden;
+  border: none; border-radius: 18px; background: #2B1830; color: #FFF4E2; text-align: left;
+  box-shadow: 0 8px 20px rgba(27, 42, 31, 0.18);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.tarjeta--foto .tarjeta__fondo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.6s ease;
+}
+.tarjeta--foto:hover .tarjeta__fondo { transform: scale(1.05); }
+.tarjeta__velo {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(20, 12, 16, 0.05) 0%, rgba(20, 12, 16, 0.15) 40%, rgba(20, 12, 16, 0.78) 100%);
+}
+.tarjeta__distancia {
+  position: absolute; top: 10px; left: 10px;
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 236, 200, 0.4);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: #FFF4E2; font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.tarjeta__texto { position: absolute; left: 14px; right: 52px; bottom: 11px; display: flex; flex-direction: column; }
+.tarjeta__categoria { font-size: 9.5px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #FFC86B; }
+.tarjeta__titulo {
+  margin-top: 2px; font-size: 17px; font-weight: 800; line-height: 1.15; color: #FFF4E2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.tarjeta__sub { margin-top: 1px; font-size: 12px; font-weight: 500; color: rgba(255, 236, 210, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarjeta__flecha {
+  position: absolute; right: 10px; bottom: 11px; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 236, 200, 0.45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.movil .hoja .tarjeta.tarjeta--foto.tarjeta--activa {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1E4D40, 0 10px 22px rgba(27, 42, 31, 0.25);
+}
+.movil .carrusel { padding-top: 10px; padding-bottom: 12px; }
+
+/* ─────────── Encabezado de la burbuja: tipografía elegante ─────────── */
+.movil .hoja .hoja__eyebrow {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 2.8px; color: #9A8C74;
+}
+.movil .hoja .hoja__eyebrow::before { content: ''; width: 18px; height: 1px; background: #C9A86A; }
+.movil .hoja__titulo {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;
+  font-size: 23px; line-height: 1.1; letter-spacing: 0.1px; color: #1F2A22; margin-top: 2px;
+}
+.movil .hoja__titulo em { font-style: italic; color: #1E4D40; }
+
+/* ─────────── Botones de arriba y del mapa: modernos, discretos (vidrio claro) ─────────── */
+.movil .chip,
+.movil .barra-cat .boton-redondo,
+.controles .boton-redondo {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid rgba(31, 42, 34, 0.08);
+  box-shadow: 0 2px 10px rgba(31, 42, 34, 0.08);
+  color: #2B2A25;
+}
+.movil .chip { height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.1px; gap: 7px; }
+.movil .chip svg { color: #8A8170; }
+.movil .barra-cat .boton-redondo { width: 38px; height: 38px; }
+.movil .barra-cat .boton-redondo svg { color: #5E584C; }
+
+/* Seleccionado: crema con borde dorado fino, sin verde */
+.movil .chip.chip--activo {
+  background: #FFFDF8; color: #1F2A22; border-color: #C9A86A;
+  box-shadow: 0 2px 12px rgba(201, 168, 106, 0.28);
+}
+.movil .chip.chip--activo svg { color: #B08A45; }
+.movil .chip__numero { background: #F1E6CF; color: #6E5A33; font-weight: 700; }
+
+/* Botones del mapa (hotel y mi ubicación): mismo vidrio claro */
+.controles .boton-redondo svg { stroke: #3A382F; }
+.controles .boton-redondo.boton-redondo--oscuro { background: rgba(255, 255, 255, 0.72); }
+.controles .boton-redondo:hover, .movil .chip:hover { background: rgba(255, 255, 255, 0.92); }
+
+/* ─────────── Burbuja y tarjetas: versión fina y elegante ─────────── */
+.movil .hoja {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(31, 42, 34, 0.06); border-radius: 26px;
+  box-shadow: 0 10px 30px rgba(31, 42, 34, 0.12);
+}
+.movil .hoja__agarre { width: 30px; height: 3px; background: #E4DDCF; }
+.movil .hoja__titulo { font-size: 21px; }
+
+.movil .hoja .tarjeta.tarjeta--foto {
+  flex: 0 0 min(230px, 64vw); height: 118px; border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(31, 42, 34, 0.14);
+}
+.tarjeta--foto .tarjeta__velo {
+  background: linear-gradient(180deg, rgba(15, 12, 10, 0) 30%, rgba(15, 12, 10, 0.72) 100%);
+}
+.tarjeta--foto .tarjeta__texto { left: 14px; right: 14px; bottom: 12px; }
+.tarjeta--foto .tarjeta__titulo {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;
+  font-size: 21px; line-height: 1.05; letter-spacing: 0.2px; color: #FFFDF8;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.tarjeta__meta {
+  margin-top: 4px; display: flex; align-items: center; gap: 6px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase;
+  color: rgba(255, 248, 236, 0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tarjeta__punto { opacity: 0.6; }
+.movil .hoja .tarjeta.tarjeta--foto.tarjeta--activa { box-shadow: 0 8px 20px rgba(31, 42, 34, 0.2); }
+.tarjeta--foto.tarjeta--activa::after {
+  content: ''; position: absolute; inset: 4px; border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85); pointer-events: none;
+}
+
+/* ═══════════ ESCRITORIO: panel claro y elegante (igual estilo que el celular) ═══════════ */
+.escritorio { background: #F7F3EA; }
+.escritorio .panel { flex: 0 0 400px; background: #FFFFFF; color: #1F2A22; border-right: 1px solid #ECE5D7; }
+.escritorio .panel__cabecera { height: 210px; }
+.escritorio .panel__logo { background: rgba(255, 255, 255, 0.92); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+.escritorio .panel__titulo h1 { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+.escritorio .panel__cuerpo { padding: 22px 28px 28px; scrollbar-color: #E4DDCF transparent; }
+
+.panel__encabezado { margin-bottom: 16px; }
+.panel__encabezado .hoja__eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: 2.8px; color: #9A8C74; }
+.panel__encabezado .hoja__eyebrow::before { content: ''; width: 18px; height: 1px; background: #C9A86A; }
+.panel__h2 { margin: 4px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.1; color: #1F2A22; }
+.panel__h2 em { font-style: italic; color: #1E4D40; }
+
+.escritorio .busqueda--panel {
+  height: 44px; margin-top: 0; border-radius: 12px; background: #F7F3EA; border: 1px solid #ECE5D7; box-shadow: none;
+}
+.escritorio .busqueda--panel input { font-size: 14px; }
+.escritorio .chips-panel { margin-top: 12px; gap: 6px; }
+.escritorio .chip-panel {
+  height: 34px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: #FFFFFF; color: #4A463D; border: 1px solid #E6DFD0;
+}
+.escritorio .chip-panel:hover { border-color: #C9A86A; }
+.escritorio .chip-panel--activo { background: #FFFDF8; color: #1F2A22; border-color: #C9A86A; box-shadow: 0 2px 10px rgba(201, 168, 106, 0.25); }
+
+.escritorio .lista-panel { margin-top: 18px; gap: 4px; }
+.escritorio .lista-panel .fila-lugar {
+  color: #1F2A22; padding: 8px; gap: 14px; border-radius: 14px; border: 1px solid transparent;
+}
+.escritorio .lista-panel .fila-lugar:hover { background: #F9F6EF; }
+.escritorio .lista-panel .fila-lugar--activa { background: #F7F3EA; border-color: #E6DCC6; }
+.fila-lugar__foto { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; flex: none; display: block; }
+.escritorio .lista-panel .fila-lugar__texto strong {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 19px; line-height: 1.15;
+}
+.escritorio .lista-panel .fila-lugar__texto small {
+  margin-top: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: #9A8C74;
+}
+
+.escritorio .plan-hoy {
+  margin-top: 20px; padding: 16px 18px; border-radius: 16px; gap: 12px;
+  background: #F7F3EA; border: 1px solid #E6DCC6; color: #1F2A22;
+}
+.escritorio .plan-hoy:hover { background: #F2ECDF; }
+.escritorio .plan-hoy__texto small { color: #9A8C74; font-size: 10px; letter-spacing: 2.4px; }
+.escritorio .plan-hoy__texto strong { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 21px; margin-top: 2px; }
+.escritorio .plan-hoy__texto span { display: block; font-size: 12.5px; color: #6E685C; margin-top: 2px; }
+
+/* Plan del día en panel claro */
+.escritorio .panel__subtitulo { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 30px; color: #1F2A22; }
+.escritorio .enlace--claro { color: #8A7448; }
+.escritorio .linea--oscura .linea__hora b { color: #1F2A22; }
+.escritorio .linea--oscura .linea__hora small { color: #9A8C74; }
+.escritorio .linea--oscura .linea__punto { border-color: #FFFFFF; }
+.escritorio .linea--oscura .linea__tarjeta { background: #F9F6EF; border-color: #ECE5D7; color: #1F2A22; }
+.escritorio .linea--oscura .linea__tarjeta small { color: #6E685C; }
+
+/* Chip del atardecer en vidrio claro */
+.escritorio .chip-flotante {
+  background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(31, 42, 34, 0.08); font-weight: 600; font-size: 13px; color: #2B2A25;
+}
+
+/* Tarjeta del lugar seleccionado */
+.escritorio .seleccion { width: 320px; border-radius: 22px; box-shadow: 0 18px 44px rgba(31, 42, 34, 0.22); }
+.escritorio .seleccion__arte { height: 170px; }
+.seleccion__velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 12, 10, 0) 40%, rgba(15, 12, 10, 0.68) 100%); }
+.escritorio .seleccion__cerrar { width: 32px; height: 32px; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.seleccion__sobre { position: absolute; left: 18px; right: 18px; bottom: 14px; color: #FFFDF8; }
+.seleccion__categoria { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 248, 236, 0.85); }
+.escritorio .seleccion__titulo {
+  margin: 2px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.05;
+  text-transform: none; letter-spacing: 0.2px; color: #FFFDF8; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.escritorio .seleccion__cuerpo { padding: 14px 18px 18px; }
+.escritorio .seleccion__frase { margin: 0; font-size: 14px; color: #4A463D; }
+.seleccion__dist { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #8A8170; font-weight: 600; }
+.escritorio .seleccion__acciones { margin-top: 14px; gap: 8px; }
+.sel-boton {
+  flex: 1; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+  background: #FFFFFF; color: #1F2A22; border: 1px solid #DCD3C1;
+}
+.sel-boton:hover { background: #F9F6EF; }
+.sel-boton--lleno { background: #1F2A22; color: #FFFFFF; border-color: #1F2A22; }
+.sel-boton--lleno:hover { background: #2E3A31; }
+
+/* Botones del mapa en escritorio: vidrio claro */
+.escritorio .controles .boton-redondo { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(31, 42, 34, 0.08); box-shadow: 0 2px 10px rgba(31, 42, 34, 0.1); }
+.escritorio .controles .boton-redondo svg { stroke: #3A382F; }
+
+/* Botón "Mi ubicación" en rojo (como el pin de Google Maps) */
+.controles .boton-redondo[aria-label="Mi ubicación"],
+.escritorio .controles .boton-redondo[aria-label="Mi ubicación"] {
+  background: #EA4335; border-color: #EA4335; box-shadow: 0 4px 14px rgba(234, 67, 53, 0.35);
+}
+.controles .boton-redondo[aria-label="Mi ubicación"] svg,
+.escritorio .controles .boton-redondo[aria-label="Mi ubicación"] svg { stroke: #FFFFFF; color: #FFFFFF; }
+.controles .boton-redondo[aria-label="Mi ubicación"]:hover { background: #C5221F; }

@@ -171,15 +171,22 @@ export default function Galeria({ items, nombre }) {
         {items.map((item, i) => (
           <button
             key={i}
-            className={`galeria__mini ${i === 0 ? 'galeria__mini--grande' : ''}`}
+            className={`galeria__mini ${i === 0 ? 'galeria__mini--grande' : ''} ${item.tipo !== 'foto' ? 'galeria__mini--video' : ''}`}
             onClick={() => setAbierto(i)}
             aria-label={`${item.tipo === 'foto' ? 'Ver foto' : 'Ver video'} ${i + 1} de ${nombre}`}
           >
             <Miniatura item={item} />
             {item.tipo !== 'foto' && (
               <span className="galeria__play" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF">
-                  <path d="M8 5v14l11-7z" />
+                <span className="galeria__play-vidrio" />
+                <svg width="36" height="36" viewBox="0 0 24 24">
+                  <path
+                    d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"
+                    fill="rgba(255, 255, 255, 0.22)"
+                    stroke="rgba(255, 236, 200, 0.8)"
+                    strokeWidth="1"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </span>
             )}

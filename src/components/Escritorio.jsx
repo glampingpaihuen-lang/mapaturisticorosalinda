@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import Icono from './Icono.jsx';
-import { ArteLugar, Tejido } from './Ilustraciones.jsx';
+import { ArteLugar } from './Ilustraciones.jsx';
 import FondoCabecera from './FondoCabecera.jsx';
 import { LineaPlan, TarjetaExperiencia } from './Vistas.jsx';
 import { CATEGORIAS, PLANES, LUGARES } from '../data/lugares.js';
 import { distanciaTexto, formatoKm, formatoMin, linkGoogleMaps, linkWhatsapp } from '../utils/helpers.js';
 
 const NOMBRE_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre]));
+
+// Foto del lugar (portada o la de la bolita del mapa)
+const fotoDe = (l) => (l.fotoPortada ? encodeURI(l.fotoPortada) : l.fotoPin ? encodeURI(l.fotoPin) : l.foto);
 
 export function PanelEscritorio({
   lugares,
@@ -34,7 +37,6 @@ export function PanelEscritorio({
           <h1 className="titulo-anton">VILLAVICENCIO</h1>
         </div>
       </div>
-      <Tejido />
 
       <div className="panel__cuerpo">
         {modo === 'plan' ? (
@@ -48,20 +50,26 @@ export function PanelEscritorio({
           </>
         ) : (
           <>
-            <p className="panel__intro">La puerta al Llano, a minutos de tu hotel</p>
+            <div className="panel__encabezado">
+              <div className="sobretitulo hoja__eyebrow">Cerca del hotel</div>
+              <h2 className="panel__h2">
+                {LUGARES.length} lugares para vivir <em>el Llano</em>
+              </h2>
+            </div>
+
             <label className="busqueda busqueda--panel">
-              <Icono nombre="buscar" size={20} color="#5B5A4C" grosor={2.2} />
+              <Icono nombre="buscar" size={18} color="#8A8170" grosor={2} />
               <input
                 type="search"
                 value={busqueda}
                 onChange={(e) => onBusqueda(e.target.value)}
-                placeholder="Busca un lugar, plan o comida"
+                placeholder="Busca un lugar"
                 aria-label="Buscar un lugar"
               />
             </label>
 
             <div className="chips-panel">
-              {CATEGORIAS.map((c) => (
+              {CATEGORIAS.filter((c) => c.id === 'todo' || LUGARES.some((l) => l.categoria === c.id)).map((c) => (
                 <button
                   key={c.id}
                   className={`chip-panel ${categoria === c.id ? 'chip-panel--activo' : ''}`}
@@ -73,22 +81,6 @@ export function PanelEscritorio({
               ))}
             </div>
 
-            <button className="plan-hoy" onClick={() => setModo('plan')}>
-              <span className="plan-hoy__icono">
-                <Icono nombre="ruta" size={22} color="#FFFFFF" />
-              </span>
-              <span className="plan-hoy__texto">
-                <small>Plan para hoy</small>
-                <strong>
-                  {plan.titulo} · {plan.paradas.length} paradas
-                </strong>
-              </span>
-              <Icono nombre="flecha" size={20} color="#FFFFFF" grosor={2.4} />
-            </button>
-
-            <div className="sobretitulo sobretitulo--dorado panel__lista-titulo">
-              {lugares.length} lugares · en carro desde el hotel
-            </div>
             <div className="lista-panel">
               {lugares.map((l) => (
                 <button
@@ -98,21 +90,27 @@ export function PanelEscritorio({
                   onClick={() => onSeleccionar(l.id)}
                   onDoubleClick={() => onVerLugar(l.id)}
                 >
-                  <span className="fila-lugar__icono">
-                    <Icono nombre={l.icono} size={24} color={l.id === seleccionado ? '#FFFFFF' : '#F2B33D'} />
-                  </span>
+                  <ArteLugar tipo={l.arte} foto={fotoDe(l)} alt="" className="fila-lugar__foto" />
                   <span className="fila-lugar__texto">
                     <strong>{l.nombre}</strong>
-                    <small>{l.frase}</small>
+                    <small>
+                      {NOMBRE_CATEGORIA[l.categoria]} · {l.min != null ? `${formatoMin(l.min)} · ${formatoKm(l.km)}` : 'Calculando…'}
+                    </small>
                   </span>
-                  <span className="fila-lugar__tiempo">
-                    {l.min != null ? formatoMin(l.min) : '…'}
-                    <small>{formatoKm(l.km)}</small>
-                  </span>
+                  <Icono nombre="flecha" size={16} color="#B5AC9A" grosor={2} />
                 </button>
               ))}
-              {lugares.length === 0 && <p className="vacio vacio--claro">No encontramos lugares con esa búsqueda.</p>}
+              {lugares.length === 0 && <p className="vacio">No encontramos lugares con esa búsqueda.</p>}
             </div>
+
+            <button className="plan-hoy" onClick={() => setModo('plan')}>
+              <span className="plan-hoy__texto">
+                <small>Plan para hoy</small>
+                <strong>{plan.titulo}</strong>
+                <span>{plan.paradas.length} paradas, del Bioparque al atardecer</span>
+              </span>
+              <Icono nombre="flecha" size={18} color="#1F2A22" grosor={2} />
+            </button>
           </>
         )}
       </div>
@@ -124,25 +122,28 @@ export function TarjetaSeleccion({ lugar, onCerrar, onVerMas }) {
   return (
     <div className="seleccion" role="region" aria-label={`Lugar seleccionado: ${lugar.nombre}`}>
       <div className="seleccion__arte">
-        <ArteLugar tipo={lugar.arte} foto={lugar.foto} alt={lugar.nombre} className="seleccion__img" />
+        <ArteLugar tipo={lugar.arte} foto={fotoDe(lugar)} alt={lugar.nombre} className="seleccion__img" />
+        <span className="seleccion__velo" aria-hidden="true" />
         <button className="seleccion__cerrar" aria-label="Cerrar" onClick={onCerrar}>
-          <Icono nombre="cerrar" size={16} color="#FFFFFF" grosor={2.6} />
+          <Icono nombre="cerrar" size={14} color="#FFFFFF" grosor={2.4} />
         </button>
+        <div className="seleccion__sobre">
+          <span className="seleccion__categoria">{NOMBRE_CATEGORIA[lugar.categoria]}</span>
+          <h2 className="seleccion__titulo">{lugar.nombre}</h2>
+        </div>
       </div>
       <div className="seleccion__cuerpo">
-        <span className="etiqueta">{NOMBRE_CATEGORIA[lugar.categoria]}</span>
-        <h2 className="titulo-anton seleccion__titulo">{lugar.nombre}</h2>
         <p className="seleccion__frase">{lugar.frase}</p>
-        <span className="distancia">
-          <Icono nombre="carro" size={16} grosor={2.2} />
+        <span className="seleccion__dist">
+          <Icono nombre="carro" size={15} grosor={2} color="#8A8170" />
           {distanciaTexto(lugar)} desde el hotel
         </span>
         <div className="seleccion__acciones">
-          <a className="boton-primario boton-primario--chico" href={linkGoogleMaps(lugar.coords)} target="_blank" rel="noreferrer">
-            <Icono nombre="navegar" size={18} color="#FFFFFF" grosor={2.2} />
+          <a className="sel-boton sel-boton--lleno" href={linkGoogleMaps(lugar.coords)} target="_blank" rel="noreferrer">
+            <Icono nombre="navegar" size={16} color="#FFFFFF" grosor={2} />
             Cómo llegar
           </a>
-          <button className="boton-contorno-oscuro" onClick={onVerMas}>
+          <button className="sel-boton" onClick={onVerMas}>
             Ver más
           </button>
         </div>
@@ -154,7 +155,7 @@ export function TarjetaSeleccion({ lugar, onCerrar, onVerMas }) {
 export function ChipAtardecer({ hora }) {
   return (
     <div className="chip-flotante">
-      <Icono nombre="sol" size={18} color="#C8501A" grosor={2.2} />
+      <Icono nombre="sol" size={16} color="#B08A45" grosor={2} />
       Atardecer hoy · {hora}
     </div>
   );

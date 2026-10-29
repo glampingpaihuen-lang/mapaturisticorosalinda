@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icono from './Icono.jsx';
 import { ArteLugar } from './Ilustraciones.jsx';
 import FondoCabecera from './FondoCabecera.jsx';
-import { CATEGORIAS } from '../data/lugares.js';
+import { CATEGORIAS, LUGARES } from '../data/lugares.js';
 import { distanciaTexto } from '../utils/helpers.js';
 import { irAlHotel, irAMiUbicacion } from './Mapa.jsx';
 
@@ -72,7 +72,7 @@ export function BarraCategorias({ categoria, onCategoria, busqueda, onBusqueda, 
       <button className="boton-redondo" aria-label="Buscar un lugar" onClick={() => setBuscando(true)}>
         <Icono nombre="buscar" size={20} grosor={2.2} />
       </button>
-      {CATEGORIAS.map((c) => (
+      {CATEGORIAS.filter((c) => c.id === 'todo' || LUGARES.some((l) => l.categoria === c.id)).map((c) => (
         <button
           key={c.id}
           className={`chip ${categoria === c.id ? 'chip--activo' : ''}`}
@@ -119,21 +119,28 @@ export function ControlesMapa({ mapaRef, escritorio = false }) {
 }
 
 function TarjetaCarrusel({ lugar, activa, onAbrir }) {
+  // Tarjeta fina: foto de fondo, nombre en letra elegante y una sola línea de datos
+  const distancia = distanciaTexto(lugar);
   return (
-    <button className={`tarjeta ${activa ? 'tarjeta--activa' : ''}`} onClick={() => onAbrir(lugar.id)} data-id={lugar.id}>
-      <ArteLugar tipo={lugar.arte} foto={lugar.fotoPortada ? encodeURI(lugar.fotoPortada) : lugar.foto} alt={lugar.nombre} className="tarjeta__arte" />
-      <span className="tarjeta__cuerpo">
-        <span className="etiqueta">{NOMBRE_CATEGORIA[lugar.categoria]}</span>
-        <span className="tarjeta__nombre">{lugar.nombre}</span>
-        <span className="tarjeta__frase">{lugar.frase}</span>
-        <span className="tarjeta__pie">
-          <span className="distancia">
-            <Icono nombre="carro" size={15} grosor={2.2} />
-            {distanciaTexto(lugar)}
-          </span>
-          <span className={`tarjeta__ir ${activa ? 'tarjeta__ir--activa' : ''}`}>
-            <Icono nombre="flecha" size={17} grosor={2.4} color="#FFFFFF" />
-          </span>
+    <button
+      className={`tarjeta tarjeta--foto ${activa ? 'tarjeta--activa' : ''}`}
+      onClick={() => onAbrir(lugar.id)}
+      data-id={lugar.id}
+      aria-label={`${lugar.nombre}, ${lugar.frase}, ${distancia}`}
+    >
+      <ArteLugar
+        tipo={lugar.arte}
+        foto={lugar.fotoPortada ? encodeURI(lugar.fotoPortada) : lugar.foto}
+        alt=""
+        className="tarjeta__fondo"
+      />
+      <span className="tarjeta__velo" aria-hidden="true" />
+      <span className="tarjeta__texto">
+        <span className="tarjeta__titulo">{lugar.nombre}</span>
+        <span className="tarjeta__meta">
+          {NOMBRE_CATEGORIA[lugar.categoria]}
+          <span className="tarjeta__punto" aria-hidden="true">·</span>
+          {distancia}
         </span>
       </span>
     </button>
@@ -177,9 +184,15 @@ export function HojaLugares({ lugares, seleccionado, onSeleccionar, onAbrir, tot
       <div className="hoja__agarre" />
       <div className="hoja__cabecera">
         <div>
-          <div className="sobretitulo">Cerca del hotel</div>
+          <div className="sobretitulo hoja__eyebrow">Cerca del hotel</div>
           <h2 className="hoja__titulo">
-            {lugares.length === total ? `${total} lugares para vivir el Llano` : `${lugares.length} de ${total} lugares`}
+            {lugares.length === total ? (
+              <>
+                {total} lugares para vivir <em>el Llano</em>
+              </>
+            ) : (
+              `${lugares.length} de ${total} lugares`
+            )}
           </h2>
         </div>
       </div>

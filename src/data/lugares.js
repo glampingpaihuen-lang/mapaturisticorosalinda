@@ -16,7 +16,7 @@
 export const HOTEL = {
   nombre: 'Hotel Rosalinda',
   subtitulo: 'Tu punto de partida',
-  coords: [-73.534, 4.076], // TODO: coordenada exacta del hotel
+  coords: [-73.53968, 4.08231], // Km 8 vía Puerto López, vereda La Llanerita (400 m de la vía principal)
   // Número de WhatsApp con indicativo, sin + ni espacios. TODO: poner el real
   whatsapp: '573000000000',
 };
@@ -38,9 +38,10 @@ export const LUGARES = [
     categoria: 'parques',
     icono: 'agua',
     arte: 'agua',
-    coords: [-73.5755, 4.0935],
-    km: 6.7,
-    min: 15,
+    coords: [-73.49622, 4.05397], // ubicación real: km 15 vía Puerto López
+    fotoPortada: '/Tiuma park/tiuma-portada.jpg', // foto en la tarjeta y arriba en la ficha
+    fotoPin: '/Tiuma park/tiuma-pin.jpg', // foto en la bolita del mapa (de 'Entrada tropical al Parque Tiuma.png')
+    // km y min se calculan solos con la ruta desde el hotel
     descripcion: 'Parque temático para pasar el día en familia, con agua, juegos y cultura del llano.',
     actividades: [
       { icono: 'agua', texto: 'Piscinas' },
@@ -51,27 +52,6 @@ export const LUGARES = [
     horario: '[HORARIO]',
     precio: '[PRECIO]',
     tip: 'Lleva bloqueador y ropa de cambio.',
-  },
-  {
-    id: 'malocas',
-    nombre: 'Parque Las Malocas',
-    frase: 'Coleo, joropo y comida llanera',
-    categoria: 'cultura',
-    icono: 'maloca',
-    arte: 'maloca',
-    coords: [-73.6017, 4.1205],
-    km: 9.5,
-    min: 20,
-    descripcion: 'Parque temático de la cultura llanera: coleo, joropo, malocas y la mejor comida de la región.',
-    actividades: [
-      { icono: 'herradura', texto: 'Coleo' },
-      { icono: 'musica', texto: 'Joropo' },
-      { icono: 'comida', texto: 'Comida' },
-      { icono: 'maloca', texto: 'Malocas' },
-    ],
-    horario: '[HORARIO]',
-    precio: '[PRECIO]',
-    tip: 'Ve en la tarde y quédate hasta el atardecer.',
   },
   {
     id: 'ocarros',
@@ -106,48 +86,14 @@ export const LUGARES = [
     tip: 'Ve temprano: los animales están más activos.',
   },
   {
-    id: 'terminal',
-    nombre: 'Terminal de Transportes',
-    frase: 'Buses a todo el país',
-    categoria: 'servicios',
-    icono: 'bus',
-    arte: 'ciudad',
-    coords: [-73.6305, 4.1275],
-    km: 13,
-    min: 26,
-    descripcion: 'Terminal de buses intermunicipales de Villavicencio.',
-    actividades: [],
-    horario: '[HORARIO]',
-    precio: null,
-    tip: null,
-  },
-  {
-    id: 'folclor',
-    nombre: 'Monumento al Folclor Llanero',
-    frase: 'El alma del joropo',
-    categoria: 'cultura',
-    icono: 'musica',
-    arte: 'atardecer',
-    coords: [-73.646, 4.154],
-    km: 16,
-    min: 32,
-    descripcion: 'Uno de los monumentos más fotografiados de la ciudad, homenaje a la música y el baile llanero.',
-    actividades: [
-      { icono: 'camara', texto: 'Fotos' },
-      { icono: 'musica', texto: 'Joropo' },
-    ],
-    horario: 'Abierto',
-    precio: 'Gratis',
-    tip: null,
-  },
-  {
     id: 'piedra',
     nombre: 'Piedra del Amor',
-    frase: 'Atardeceres llaneros',
+    frase: 'Mirador',
     categoria: 'atardeceres',
     icono: 'sol',
     arte: 'atardecer',
     coords: [-73.6788, 4.16991], // ubicación real: Buenavista, vía antigua a Bogotá km 7
+    fotoPortada: '/mirador piedra del amor/imagen 4.PNG', // foto grande arriba en la ficha (la rana acostada)
     fotoPin: '/mirador piedra del amor/piedra-pin.jpg', // foto en la bolita del mapa (de 'imagen 4.PNG')
     // Fotos y videos de la sección "Así se ve". Están en public/mirador piedra del amor/
     galeria: [
@@ -165,20 +111,6 @@ export const LUGARES = [
     precio: '[PRECIO]',
     tip: 'Llega 30 minutos antes del atardecer.',
   },
-  {
-    id: 'catedral',
-    nombre: 'Catedral Nuestra Señora del Carmen',
-    frase: 'Centro histórico',
-    categoria: 'cultura',
-    icono: 'iglesia',
-    arte: 'ciudad',
-    coords: [-73.6359, 4.1513],
-    descripcion: 'La catedral de Villavicencio, frente al Parque Santander, en pleno centro.',
-    actividades: [{ icono: 'camara', texto: 'Fotos' }],
-    horario: '[HORARIO]',
-    precio: 'Gratis',
-    tip: null,
-  },
 ];
 
 // Planes armados. "hora: 'atardecer'" usa la hora real del atardecer de hoy.
@@ -190,27 +122,7 @@ export const PLANES = [
     paradas: [
       { hora: '9:00 a. m.', lugar: 'ocarros' },
       { hora: '12:30 p. m.', titulo: 'Almuerzo llanero', frase: '[RESTAURANTE RECOMENDADO]', icono: 'comida' },
-      { hora: '3:30 p. m.', lugar: 'malocas' },
       { hora: 'atardecer', lugar: 'piedra' },
-    ],
-  },
-  {
-    id: 'tarde',
-    nombre: 'Tarde y atardecer',
-    titulo: 'Tarde llanera',
-    paradas: [
-      { hora: '2:00 p. m.', lugar: 'tiuma' },
-      { hora: '4:30 p. m.', lugar: 'folclor' },
-      { hora: 'atardecer', lugar: 'piedra' },
-    ],
-  },
-  {
-    id: 'ninos',
-    nombre: 'Con niños',
-    titulo: 'Plan en familia',
-    paradas: [
-      { hora: '9:00 a. m.', lugar: 'ocarros' },
-      { hora: '1:00 p. m.', lugar: 'tiuma' },
     ],
   },
 ];
