@@ -90,7 +90,7 @@ export default function App() {
     () =>
       esEscritorio
         ? { top: 90, bottom: 380, left: 80, right: 120 }
-        : { top: 330, bottom: 360, left: 36, right: 84 },
+        : { top: 236, bottom: 220, left: 30, right: 185 },
     [esEscritorio]
   );
 

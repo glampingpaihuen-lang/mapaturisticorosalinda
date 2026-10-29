@@ -83,3 +83,7 @@
   .bienvenida__letra { opacity: 1; transform: none; }
   .carga__relleno { width: 100%; }
 }
+
+/* Fondo propio mientras carga la foto (así no se transparenta la página de atrás) */
+.bienvenida { background: #1A0F14; }
+.bienvenida__foto { animation: bienvenida-zoom 3.2s ease-out both, bienvenida-aparecer 0.6s ease-out both; }

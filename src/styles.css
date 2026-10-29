@@ -669,3 +669,32 @@ a { text-decoration: none; }
 
 /* Bienvenida en celular: foto vertical centrada */
 @media (orientation: portrait) { .bienvenida__foto--vertical { object-position: center 60%; } }
+
+/* ─────────── Móvil compacto: más espacio para el mapa ─────────── */
+.movil .cab-movil { height: calc(158px + var(--arriba)); }
+.movil .cab-movil__fila { top: calc(var(--arriba) + 10px); }
+.movil .cab-movil__titulo { top: calc(var(--arriba) + 54px); }
+.movil .cab-movil__titulo .script { font-size: 22px; }
+.movil .cab-movil__titulo h1 { font-size: clamp(34px, 10.5vw, 46px); }
+.movil .firma, .movil .chip-vidrio { height: 30px; font-size: 11px; }
+.movil .firma__icono { width: 22px; height: 22px; }
+.movil .firma__icono img { width: 18px; height: 18px; }
+.movil .barra-cat { top: calc(162px + var(--arriba)); gap: 6px; }
+.movil .chip { height: 40px; font-size: 13px; padding: 0 12px; }
+.movil .barra-cat .boton-redondo, .movil .controles .boton-redondo { width: 40px; height: 40px; }
+.movil .controles { top: calc(212px + var(--arriba)); }
+
+.movil .hoja { left: 10px; right: 10px; bottom: calc(10px + var(--abajo)); border-radius: 24px; }
+.movil .hoja__agarre { margin-top: 7px; width: 34px; height: 4px; }
+.movil .hoja__cabecera { padding: 6px 16px 0; }
+.movil .hoja .sobretitulo { font-size: 10px; letter-spacing: 1.4px; }
+.movil .hoja__titulo { font-size: 16px; margin-top: 1px; }
+.movil .carrusel { padding: 8px 12px 10px; gap: 10px; scroll-padding: 0 12px; }
+.movil .tarjeta { height: 100px; flex-basis: min(270px, 76vw); border-radius: 16px; }
+.movil .tarjeta__arte { width: 80px; }
+.movil .tarjeta__cuerpo { padding: 9px 10px 8px; }
+.movil .tarjeta .etiqueta { font-size: 9px; }
+.movil .tarjeta__nombre { font-size: 16px; margin-top: 2px; -webkit-line-clamp: 1; }
+.movil .tarjeta__frase { font-size: 12px; margin-top: 1px; }
+.movil .tarjeta .distancia { font-size: 11px; }
+.movil .tarjeta__ir { width: 30px; height: 30px; }

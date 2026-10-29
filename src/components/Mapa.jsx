@@ -91,6 +91,26 @@ function limitesDe(puntos) {
   return puntos.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(puntos[0], puntos[0]));
 }
 
+// Si la pantalla es baja (celular con barras del navegador), reduce el margen
+// para que siempre quede espacio para el mapa y el encuadre no falle.
+function paddingSeguro(m, p) {
+  const { clientWidth: ancho, clientHeight: alto } = m.getContainer();
+  const r = { ...p };
+  const libreV = Math.max(alto - 90, 0);
+  if (r.top + r.bottom > libreV) {
+    const f = libreV / (r.top + r.bottom);
+    r.top = Math.floor(r.top * f);
+    r.bottom = Math.floor(r.bottom * f);
+  }
+  const libreH = Math.max(ancho - 90, 0);
+  if (r.left + r.right > libreH) {
+    const f = libreH / (r.left + r.right);
+    r.left = Math.floor(r.left * f);
+    r.right = Math.floor(r.right * f);
+  }
+  return r;
+}
+
 export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, padding, mapaRef }) {
   const contenedor = useRef(null);
   const mapa = useRef(null);
@@ -105,18 +125,20 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
       container: contenedor.current,
       style: ESTILO,
       // Vista inicial: el hotel y todos los lugares
-      bounds: limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]),
-      fitBoundsOptions: { padding },
+      center: HOTEL.coords,
+      zoom: 11,
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
     });
     m.touchZoomRotate.disableRotation();
+    // Encuadre inicial de una vez (sin esperar a que cargue el estilo del mapa)
+    m.fitBounds(limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]), { padding: paddingSeguro(m, padding), duration: 0 });
     m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
     m.on('load', () => {
       pintarLlanero(m);
-      m.fitBounds(limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]), { padding, duration: 0 });
+      m.fitBounds(limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]), { padding: paddingSeguro(m, padding), duration: 0 });
       m.addSource('ruta', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       m.addLayer({
         id: 'ruta-halo',
@@ -197,7 +219,7 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     const lugar = lugares.find((l) => l.id === seleccionado);
     if (!lugar) return;
     const puntos = [HOTEL.coords, lugar.coords, ...(ruta?.geometry?.coordinates || [])];
-    m.fitBounds(limitesDe(puntos), { padding, maxZoom: 14, duration: 900 });
+    m.fitBounds(limitesDe(puntos), { padding: paddingSeguro(m, padding), maxZoom: 14, duration: 900 });
   }, [seleccionado, ruta, padding]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={contenedor} className="mapa" />;
