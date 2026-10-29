@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+*.log
+.env
+
+# Videos originales pesados (no se usan en la página; se usan las copias livianas)
+public/bioparque los ocarros/video 1 ocarros.MP4
+public/bioparque los ocarros/video 2 ocarros.MP4
+public/mirador piedra del amor/video .MP4

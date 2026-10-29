@@ -1,0 +1,85 @@
+
+/* ─────────── Bienvenida: carga animada ─────────── */
+.bienvenida__contenido { display: flex; flex-direction: column; align-items: center; }
+
+/* Brillo cálido del sol que respira detrás de todo */
+.bienvenida__brillo {
+  position: absolute; left: 50%; top: 42%; width: 140vmax; height: 140vmax; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 190, 90, 0.28) 0%, rgba(255, 140, 50, 0.1) 22%, transparent 45%);
+  animation: brillo-respira 3.2s ease-in-out infinite; pointer-events: none;
+}
+@keyframes brillo-respira {
+  0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+/* Garzas cruzando el cielo */
+.bienvenida__garzas {
+  position: absolute; top: 12%; left: -40%; width: 46%; max-width: 260px; opacity: 0.85;
+  animation: garzas-vuelan 9s linear infinite;
+}
+.garza { animation: aleteo 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.garza--2 { animation-delay: 0.3s; }
+.garza--3 { animation-delay: 0.6s; }
+@keyframes garzas-vuelan { from { transform: translate(0, 0); } to { transform: translate(260vw, -40px); } }
+@keyframes aleteo { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.4); } }
+
+/* Logo con halo de luz que pulsa */
+.bienvenida__logo { position: relative; }
+.bienvenida__logo img { position: relative; z-index: 1; animation: logo-flota 3s 1s ease-in-out infinite; }
+.bienvenida__halo {
+  position: absolute; left: 50%; top: 40%; width: 190px; height: 190px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, rgba(255, 210, 120, 0.55), rgba(255, 160, 60, 0.15) 55%, transparent 70%);
+  animation: halo-pulsa 2.4s ease-in-out infinite;
+}
+@keyframes halo-pulsa {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.7; }
+  50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+}
+@keyframes logo-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* VILLAVICENCIO aparece letra por letra */
+.bienvenida__titulo { animation: none; display: flex; justify-content: center; }
+.bienvenida__letra {
+  display: inline-block; opacity: 0; transform: translateY(28px) rotate(6deg);
+  animation: letra-entra 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+@keyframes letra-entra { to { opacity: 1; transform: none; } }
+
+/* Barra de carga con un solecito que avanza */
+.carga { margin-top: 28px; width: min(260px, 72vw); animation: bienvenida-aparecer 0.6s 0.9s ease-out both; }
+.carga__mensaje {
+  margin: 0 0 10px; min-height: 18px; font-size: 13px; font-weight: 700; letter-spacing: 0.3px; color: #FFEBC8;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); animation: mensaje-cambia 0.45s ease-out both;
+}
+@keyframes mensaje-cambia { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.carga__barra {
+  position: relative; height: 6px; border-radius: 999px; overflow: visible;
+  background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.carga__relleno {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px;
+  background: linear-gradient(90deg, #F2B33D, #FF8A3D, #FFD27A);
+  box-shadow: 0 0 12px rgba(255, 180, 80, 0.8);
+  animation: carga-llena var(--duracion, 3800ms) cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+.carga__sol {
+  position: absolute; right: -8px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%);
+  border-radius: 50%; background: #FFE08A;
+  box-shadow: 0 0 0 4px rgba(255, 210, 120, 0.25), 0 0 18px 6px rgba(255, 180, 80, 0.75);
+  animation: sol-gira 1.2s ease-in-out infinite;
+}
+@keyframes carga-llena { from { width: 0; } to { width: 100%; } }
+@keyframes sol-gira {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 210, 120, 0.25), 0 0 18px 6px rgba(255, 180, 80, 0.75); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 210, 120, 0.15), 0 0 26px 10px rgba(255, 180, 80, 0.9); }
+}
+
+/* Salida: la pantalla se desvanece hacia arriba */
+.bienvenida--saliendo { opacity: 0; transform: translateY(-3%) scale(1.03); transition: opacity 0.6s ease, transform 0.6s ease; }
+.bienvenida__entrar { animation: bienvenida-aparecer 0.8s 1.6s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida__letra { opacity: 1; transform: none; }
+  .carga__relleno { width: 100%; }
+}
