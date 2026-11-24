@@ -1,5 +1,7 @@
 // Íconos de trazo (24x24). Se usan en React y también en los pines del mapa.
 export const ICONOS = {
+  bolsa: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  bandera: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
   buscar: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   carro: '<path d="M5 16h14v-4l-2-5H7l-2 5v4z"/><circle cx="8" cy="16.5" r="1.5"/><circle cx="16" cy="16.5" r="1.5"/>',
   hotel: '<path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="10.5" r="1.5"/>',
@@ -22,6 +24,7 @@ export const ICONOS = {
   navegar: '<path d="M3 11l18-8-8 18-2-8-8-2z"/>',
   whatsapp: '<path d="M4 20l1.4-4A8 8 0 1 1 8 18.6L4 20z"/>',
   atras: '<path d="M15 5l-7 7 7 7"/>',
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.8" fill="currentColor" stroke="none"/>',
   compartir: '<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>',
   reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',

@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import Icono from './Icono.jsx';
 import { ArteLugar } from './Ilustraciones.jsx';
 import Galeria from './Galeria.jsx';
-import { CATEGORIAS } from '../data/lugares.js';
+import { CATEGORIAS, EXPERIENCIA_HOTEL } from '../data/lugares.js';
 import { formatoKm, formatoMin, linkGoogleMaps, linkWaze, linkWhatsapp } from '../utils/helpers.js';
 
-const NOMBRE_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre]));
+const NOMBRE_CATEGORIA = { ...Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre])), hotel: 'Hotel' };
 
 export default function FichaLugar({ lugar, ruta, guardado, onGuardar, onCerrar, onVerMapa, modal }) {
   const km = lugar.km ?? ruta?.km;
@@ -38,13 +38,24 @@ export default function FichaLugar({ lugar, ruta, guardado, onGuardar, onCerrar,
       >
         <div className="ficha__scroll">
           <div className="ficha__hero">
-            <ArteLugar tipo={lugar.arte} foto={lugar.fotoPortada ? encodeURI(lugar.fotoPortada) : lugar.foto} alt={lugar.nombre} className="ficha__arte" />
+            <ArteLugar tipo={lugar.arte} foto={lugar.fotoPortada ? encodeURI(lugar.fotoPortada) : lugar.foto} alt={lugar.nombre} className="ficha__arte" style={lugar.posicionPortada ? { objectPosition: lugar.posicionPortada } : undefined} />
             <div className="ficha__sombra" />
             <div className="ficha__botones">
               <button className="boton-vidrio" aria-label="Volver" onClick={onCerrar}>
                 <Icono nombre="atras" size={20} grosor={2.4} />
               </button>
               <div className="fila">
+                {lugar.instagram && (
+                  <a
+                    className="boton-vidrio boton-instagram"
+                    href={lugar.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Instagram de ${lugar.nombre}`}
+                  >
+                    <Icono nombre="instagram" size={20} grosor={2} />
+                  </a>
+                )}
                 <button className="boton-vidrio" aria-label="Compartir" onClick={compartir}>
                   <Icono nombre="compartir" size={19} grosor={2.2} />
                 </button>
@@ -66,6 +77,7 @@ export default function FichaLugar({ lugar, ruta, guardado, onGuardar, onCerrar,
           </div>
 
           <div className="ficha__cuerpo">
+            {lugar.id !== 'hotel' && (
             <div className="datos">
               <div className="dato">
                 <Icono nombre="carro" size={18} color="#C8501A" grosor={2.2} />
@@ -83,6 +95,7 @@ export default function FichaLugar({ lugar, ruta, guardado, onGuardar, onCerrar,
                 <span>horario</span>
               </div>
             </div>
+            )}
 
             {lugar.descripcion && <p className="ficha__descripcion">{lugar.descripcion}</p>}
 
@@ -112,8 +125,8 @@ export default function FichaLugar({ lugar, ruta, guardado, onGuardar, onCerrar,
                 <circle cx="22" cy="64" r="8" fill="#C8501A" stroke="#FBF6EC" strokeWidth="2" />
               </svg>
               <div className="tarjeta-ruta__texto">
-                <strong>Ruta desde el hotel</strong>
-                <span>{min != null ? `${formatoMin(min)} en carro` : 'Calculando ruta…'}</span>
+                <strong>{lugar.id === 'hotel' ? 'Cómo llegar al hotel' : ruta?.desdeTi ? 'Ruta desde tu ubicación' : 'Ruta desde el hotel'}</strong>
+                <span>{lugar.id === 'hotel' && !ruta?.desdeTi ? 'Km 8 vía Puerto López, vereda La Llanerita' : (ruta?.desdeTi ? ruta.min : min) != null ? `${formatoMin(ruta?.desdeTi ? ruta.min : min)} en carro` : 'Calculando ruta…'}</span>
                 <div className="fila">
                   <a className="boton-suave" href={linkGoogleMaps(lugar.coords)} target="_blank" rel="noreferrer">Google Maps</a>
                   <a className="boton-suave" href={linkWaze(lugar.coords)} target="_blank" rel="noreferrer">Waze</a>
@@ -129,8 +142,20 @@ export default function FichaLugar({ lugar, ruta, guardado, onGuardar, onCerrar,
             {lugar.precio && (
               <div className="fila-info">
                 <Icono nombre="boleto" size={18} color="#1F4D2B" />
-                Entrada: <strong>{lugar.precio}</strong>
+                {lugar.id === 'hotel' ? 'Cabalgata' : 'Entrada'}: <strong>{lugar.precio}</strong>
               </div>
+            )}
+
+            {lugar.id === 'hotel' && (
+              <a
+                className="boton-whatsapp boton-whatsapp--grande ficha__reservar"
+                href={linkWhatsapp(EXPERIENCIA_HOTEL.mensajeWhatsapp)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Icono nombre="whatsapp" size={20} color="#0B2E17" grosor={2.2} />
+                Reservar cabalgata por WhatsApp
+              </a>
             )}
 
             {lugar.tip && (

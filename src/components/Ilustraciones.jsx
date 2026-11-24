@@ -64,9 +64,9 @@ export function CieloAtardecer({ alto = 210, curva = true, className }) {
 }
 
 // Ilustración de cada lugar (si el lugar tiene foto, se muestra la foto)
-export function ArteLugar({ tipo, foto, alt = '', className }) {
+export function ArteLugar({ tipo, foto, alt = '', className, style }) {
   const id = useId().replace(/:/g, '');
-  if (foto) return <img className={className} src={foto} alt={alt} loading="lazy" />;
+  if (foto) return <img className={className} src={foto} alt={alt} loading="lazy" style={style} />;
 
   const escenas = {
     maloca: (

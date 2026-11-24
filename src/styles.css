@@ -990,3 +990,41 @@ a { text-decoration: none; }
 .controles .boton-redondo[aria-label="Mi ubicación"] svg,
 .escritorio .controles .boton-redondo[aria-label="Mi ubicación"] svg { stroke: #FFFFFF; color: #FFFFFF; }
 .controles .boton-redondo[aria-label="Mi ubicación"]:hover { background: #C5221F; }
+
+/* Pin del hotel tocable (abre su ficha con la cabalgata) */
+.pin-hotel--boton { padding: 0; border: none; background: none; cursor: pointer; font: inherit; text-align: left; }
+.ficha__reservar { margin-top: 14px; }
+
+/* Nombres que chocan: se esconden y aparecen al acercar el mapa */
+.pin-hotel__etiqueta.etiqueta-oculta { opacity: 0 !important; pointer-events: none; }
+
+/* ─── Mapa más limpio: pines pequeños, nombres cortos y grupos ─── */
+.pin-hotel.pin-chico, .pin-chico .pin-hotel__circulo { width: 30px; height: 30px; }
+.pin-chico .pin-hotel__circulo {
+  display: flex; align-items: center; justify-content: center;
+  background: #1E4D40; border: 2px solid #fff; box-shadow: 0 3px 9px rgba(18, 41, 27, 0.3);
+}
+.pin-chico .pin-hotel__circulo svg { width: 15px; height: 15px; }
+.pin-chico .pin-hotel__etiqueta.lado-der { left: calc(100% + 5px); }
+.pin-chico .pin-hotel__etiqueta strong {
+  background: rgba(255, 255, 255, 0.95); color: #1E4D40; font-size: 9.5px; padding: 2px 7px;
+  border: 1px solid rgba(30, 77, 64, 0.22); box-shadow: 0 2px 6px rgba(18, 41, 27, 0.14);
+}
+.pin-chico.pin--activo .pin-hotel__circulo { transform: scale(1.15); }
+.pin-chico.pin--activo .pin-hotel__etiqueta strong { background: #1E4D40; color: #fff; border-color: rgba(255, 255, 255, 0.85); }
+
+.pin-grupo { width: 38px; height: 38px; padding: 0; border: none; background: none; cursor: pointer; font: inherit; }
+.pin-grupo__circulo {
+  display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
+  background: #FBF6EC; color: #1E4D40; font-size: 15px; font-weight: 800;
+  border: 2.5px solid #1E4D40; box-shadow: 0 0 0 5px rgba(30, 77, 64, 0.16), 0 4px 12px rgba(18, 41, 27, 0.25);
+  transition: transform 0.2s ease;
+}
+.pin-grupo:hover .pin-grupo__circulo { transform: scale(1.08); }
+
+/* Bolita de Instagram en la ficha del lugar (se muestra si el lugar tiene 'instagram') */
+.boton-vidrio.boton-instagram {
+  color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}

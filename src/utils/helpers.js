@@ -24,10 +24,9 @@ export function distanciaTexto(lugar, ruta) {
   return [formatoKm(km), formatoMin(min)].filter(Boolean).join(' · ');
 }
 
-export const linkGoogleMaps = ([lng, lat]) => {
-  const [olng, olat] = HOTEL.coords;
-  return `https://www.google.com/maps/dir/?api=1&origin=${olat},${olng}&destination=${lat},${lng}&travelmode=driving`;
-};
+// Sin "origin": Google Maps arranca la ruta desde donde esté la persona (su ubicación actual)
+export const linkGoogleMaps = ([lng, lat]) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
 export const linkWaze = ([lng, lat]) => `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
 
@@ -37,12 +36,13 @@ export const linkWhatsapp = (mensaje) =>
 // Ruta real por carretera usando el servidor público de OSRM.
 // Si falla, devuelve una línea recta para que el mapa siga funcionando.
 const cacheRutas = new Map();
-export async function obtenerRuta(destino) {
-  const clave = destino.join(',');
+// origen: desde dónde sale la ruta (por defecto el hotel)
+export async function obtenerRuta(destino, origen = HOTEL.coords) {
+  const clave = `${origen.map((n) => n.toFixed(4)).join(',')}>${destino.join(',')}`;
   if (cacheRutas.has(clave)) return cacheRutas.get(clave);
-  const [olng, olat] = HOTEL.coords;
+  const [olng, olat] = origen;
   const [dlng, dlat] = destino;
-  const recta = { geometry: { type: 'LineString', coordinates: [HOTEL.coords, destino] }, km: null, min: null };
+  const recta = { geometry: { type: 'LineString', coordinates: [origen, destino] }, km: null, min: null };
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${olng},${olat};${dlng},${dlat}?overview=full&geometries=geojson`;
     const res = await fetch(url);
@@ -72,4 +72,38 @@ export function escribirGuardados(ids) {
   } catch {
     /* sin almacenamiento disponible */
   }
+}
+
+// ─── Ubicación del turista (compartida por toda la página) ───
+let miUbicacion = null;
+const escuchas = new Set();
+export const ubicacionActual = () => miUbicacion;
+export function alCambiarUbicacion(cb) {
+  escuchas.add(cb);
+  return () => escuchas.delete(cb);
+}
+// Pide la ubicación al celular (la primera vez el navegador pregunta si la puede usar)
+export function pedirUbicacion() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        miUbicacion = [coords.longitude, coords.latitude];
+        escuchas.forEach((cb) => cb(miUbicacion));
+        resolve(miUbicacion);
+      },
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  });
+}
+// Si la persona ya dio permiso antes, toma la ubicación sin volver a preguntar
+export async function ubicacionSiYaHayPermiso() {
+  try {
+    const estado = await navigator.permissions?.query({ name: 'geolocation' });
+    if (estado?.state === 'granted') return pedirUbicacion();
+  } catch {
+    /* navegador sin esa función */
+  }
+  return null;
 }

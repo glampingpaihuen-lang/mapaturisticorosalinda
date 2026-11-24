@@ -3,11 +3,14 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { HOTEL, LUGARES } from '../data/lugares.js';
 import { iconoSvg } from './Icono.jsx';
+import { pedirUbicacion, alCambiarUbicacion, ubicacionActual } from '../utils/helpers.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ArteLugar } from './Ilustraciones.jsx';
 
 // Mapa base gratuito (el mismo proveedor que ya usan). Lo recoloreamos al cargar.
 const ESTILO = 'https://tiles.openfreemap.org/styles/positron';
+// Mapa de respaldo (también gratis y sin cuenta) por si el principal no responde
+const ESTILO_RESPALDO = 'https://tiles.versatiles.org/assets/styles/colorful/style.json';
 
 // Estilos del mapa. Para cambiar de estilo, cambia la letra de ESTILO_MAPA ('A', 'B' o 'G').
 const ESTILO_MAPA = 'G';
@@ -122,9 +125,15 @@ function pintarLlanero(mapa) {
 // Foto del hotel en el pin del mapa (está en /public)
 const FOTO_HOTEL = '/hotel-rosalinda-pin.jpg'; // versión pequeña y nítida de 'hotel rosalinda.jpeg'
 
-function crearPinHotel() {
-  const el = document.createElement('div');
-  el.className = 'pin-hotel';
+function crearPinHotel(alClic) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'pin-hotel pin-hotel--boton';
+  el.setAttribute('aria-label', `${HOTEL.nombre}: ver cabalgatas`);
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    alClic?.('hotel');
+  });
   el.innerHTML = `
     <span class="pin-hotel__pulso"></span>
     <span class="pin-hotel__circulo"><img src="${encodeURI(FOTO_HOTEL)}" alt="${HOTEL.nombre}" /></span>
@@ -137,19 +146,48 @@ function crearPinLugar(lugar, alClic) {
   const el = document.createElement('button');
   el.type = 'button';
   el.setAttribute('aria-label', lugar.nombre);
-  // Todos los lugares con el mismo estilo del pin del hotel:
-  // bolita grande (foto, o la ilustración si aún no tiene foto), bolita verde con ícono y nombre al lado
-  const contenido = lugar.fotoPin
-    ? `<img src="${encodeURI(lugar.fotoPin)}" alt="" />`
-    : renderToStaticMarkup(<ArteLugar tipo={lugar.arte} alt="" className="pin-foto__arte" />);
-  el.className = 'pin-hotel pin-foto';
-  el.innerHTML = `
+  // En el mapa solo va el nombre (la frase se ve al abrir el lugar)
+  const etiqueta = `<span class="pin-hotel__etiqueta"><strong>${lugar.nombre.toUpperCase()}</strong></span>`;
+  if (lugar.destacado) {
+    // Lugar estrella: bolita grande con foto (o la ilustración) y bolita verde con el ícono
+    const contenido = lugar.fotoPin
+      ? `<img src="${encodeURI(lugar.fotoPin)}" alt="" />`
+      : renderToStaticMarkup(<ArteLugar tipo={lugar.arte} alt="" className="pin-foto__arte" />);
+    el.className = 'pin-hotel pin-foto';
+    el.innerHTML = `
     <span class="pin-hotel__circulo">${contenido}</span>
     <span class="pin-hotel__insignia">${iconoSvg(lugar.icono, { size: 16, color: '#FFFFFF', grosor: 2.2 })}</span>
-    <span class="pin-hotel__etiqueta"><strong>${lugar.nombre.toUpperCase()}</strong><em>${lugar.frase}</em></span>`;
+    ${etiqueta}`;
+  } else {
+    // Los demás: pin pequeño, solo con el ícono
+    el.className = 'pin-hotel pin-foto pin-chico';
+    el.innerHTML = `
+    <span class="pin-hotel__circulo">${iconoSvg(lugar.icono, { size: 15, color: '#FFFFFF', grosor: 2.2 })}</span>
+    ${etiqueta}`;
+  }
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     alClic(lugar.id);
+  });
+  return el;
+}
+
+// ─── Agrupar pines cercanos ───
+// Cuando el mapa está alejado, los pines pequeños que quedan muy juntos se unen en una
+// bolita con el número de lugares. Al tocarla, el mapa se acerca y se separan.
+// Los lugares estrella, el hotel y el lugar seleccionado nunca se agrupan.
+const DISTANCIA_GRUPO = 46; // px en pantalla
+const ZOOM_SIN_GRUPOS = 15; // desde este zoom ya no se agrupa
+
+function crearPinGrupo(cantidad, alClic) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'pin-grupo';
+  el.setAttribute('aria-label', `${cantidad} lugares: acercar`);
+  el.innerHTML = `<span class="pin-grupo__circulo">${cantidad}</span>`;
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    alClic();
   });
   return el;
 }
@@ -181,34 +219,46 @@ function paddingSeguro(m, p) {
 // El nombre va siempre a la derecha del pin (como el del hotel).
 // Si choca con el nombre de otro pin, se corre un poco hacia arriba o hacia abajo
 // para que los dos se lean. Orden: lugar seleccionado, luego el hotel, luego el resto.
+const CIRCULO = '.pin-hotel__circulo, .pin-grupo__circulo';
 const choca = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-function acomodarEtiquetas(elementos) {
+function acomodarEtiquetas(elementos, fijos = 0) {
+  // fijos: cuántos de los primeros elementos (seleccionado, hotel) muestran su nombre siempre.
+  // A los demás se les corre un poco el nombre si choca; si aun así choca, se esconde
+  // (como en Google Maps) y aparece al acercar el mapa.
   const alto = document.documentElement.clientHeight;
+  const circulos = elementos.map((el) => el.querySelector(CIRCULO)?.getBoundingClientRect()).filter(Boolean);
   const aceptadas = [];
-  for (const el of elementos) {
+  elementos.forEach((el, i) => {
     const etiqueta = el.querySelector('.pin-hotel__etiqueta');
-    if (!etiqueta) continue;
+    if (!etiqueta) return;
     etiqueta.classList.remove('etiqueta-oculta');
     etiqueta.classList.add('lado-der');
     etiqueta.style.setProperty('--dy', '0px');
     const base = etiqueta.getBoundingClientRect();
+    const propio = el.querySelector('.pin-hotel__circulo')?.getBoundingClientRect();
     const mover = (dy) => ({ left: base.left, right: base.right, top: base.top + dy, bottom: base.bottom + dy });
+    const tapa = (r) => aceptadas.find((o) => choca(r, o)) || circulos.find((c) => c !== propio && propio && c.left !== propio.left && choca(r, c));
     let dy = 0;
-    for (let intento = 0; intento < 6; intento++) {
+    for (let intento = 0; intento < 2; intento++) {
       const r = mover(dy);
-      const otra = aceptadas.find((o) => choca(r, o));
+      const otra = tapa(r);
       if (!otra) break;
-      // correr hacia el lado que menos haya que moverse (sin salirse de la pantalla)
       const abajo = otra.bottom + 4 - r.top;
       const arriba = otra.top - 4 - r.bottom;
       const puedeArriba = base.top + dy + arriba > 60;
       dy += Math.abs(arriba) < abajo && puedeArriba ? arriba : abajo;
       if (base.bottom + dy > alto - 10) break;
     }
+    const final = mover(dy);
+    if (i >= fijos && tapa(final)) {
+      etiqueta.style.setProperty('--dy', '0px');
+      etiqueta.classList.add('etiqueta-oculta');
+      return;
+    }
     etiqueta.style.setProperty('--dy', `${dy}px`);
-    aceptadas.push(mover(dy));
-  }
+    aceptadas.push(final);
+  });
 }
 
 export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, padding, mapaRef }) {
@@ -216,6 +266,9 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
   const mapa = useRef(null);
   const marcadores = useRef(new Map());
   const pinHotelRef = useRef(null);
+  const grupos = useRef(new Map()); // bolitas de pines agrupados
+  const paddingRef = useRef(padding);
+  paddingRef.current = padding;
   const seleccionRef = useRef(seleccionado);
   seleccionRef.current = seleccionado;
   const acomodar = useRef(() => {});
@@ -240,7 +293,20 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     m.fitBounds(limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]), { padding: paddingSeguro(m, padding), duration: 0 });
     m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
+    // Si el mapa principal falla o tarda demasiado, se usa el de respaldo
+    let respaldo = false;
+    let cargado = false;
+    const usarRespaldo = () => {
+      if (respaldo || cargado) return;
+      respaldo = true;
+      m.setStyle(ESTILO_RESPALDO);
+    };
+    m.on('error', () => usarRespaldo());
+    const espera = setTimeout(usarRespaldo, 7000);
+
     m.on('load', () => {
+      cargado = true;
+      clearTimeout(espera);
       pintarLlanero(m);
       m.fitBounds(limitesDe([HOTEL.coords, ...LUGARES.map((l) => l.coords)]), { padding: paddingSeguro(m, padding), duration: 0 });
       m.addSource('ruta', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -278,25 +344,85 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
       setListo(true);
     });
 
-    const pinHotel = crearPinHotel();
+    const pinHotel = crearPinHotel((id) => alClic.current?.(id));
     new maplibregl.Marker({ element: pinHotel, anchor: 'center' }).setLngLat(HOTEL.coords).addTo(m);
     pinHotel.style.zIndex = '6';
     pinHotelRef.current = pinHotel;
 
+    // Une en una bolita los pines pequeños que quedan encima unos de otros
+    const agrupar = () => {
+      const sel = seleccionRef.current;
+      const nuevos = new Map();
+      const items = [];
+      for (const [id, mk] of marcadores.current) {
+        const el = mk.getElement();
+        el.style.display = '';
+        if (id === sel || !el.classList.contains('pin-chico')) continue;
+        items.push({ id, mk, p: m.project(mk.getLngLat()) });
+      }
+      if (m.getZoom() < ZOOM_SIN_GRUPOS) {
+        const usados = new Set();
+        for (const a of items) {
+          if (usados.has(a.id)) continue;
+          usados.add(a.id);
+          const grupo = [a];
+          for (let k = 0; k < grupo.length; k++) {
+            for (const b of items) {
+              if (!usados.has(b.id) && Math.hypot(grupo[k].p.x - b.p.x, grupo[k].p.y - b.p.y) < DISTANCIA_GRUPO) {
+                usados.add(b.id);
+                grupo.push(b);
+              }
+            }
+          }
+          if (grupo.length < 2) continue;
+          grupo.forEach((g) => (g.mk.getElement().style.display = 'none'));
+          const clave = grupo.map((g) => g.id).sort().join('|');
+          const coords = grupo.map((g) => g.mk.getLngLat().toArray());
+          let mk = grupos.current.get(clave);
+          if (!mk) {
+            const el = crearPinGrupo(grupo.length, () =>
+              m.fitBounds(limitesDe(coords), {
+                padding: paddingSeguro(m, paddingRef.current),
+                maxZoom: Math.min(16, m.getZoom() + 2.5), // acerca lo justo para separarlos
+                duration: cargado ? 700 : 0,
+              })
+            );
+            const centro = coords.reduce((c, p) => [c[0] + p[0] / coords.length, c[1] + p[1] / coords.length], [0, 0]);
+            mk = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(centro).addTo(m);
+          }
+          nuevos.set(clave, mk);
+        }
+      }
+      for (const [clave, mk] of grupos.current) if (!nuevos.has(clave)) mk.remove();
+      grupos.current = nuevos;
+    };
+
     // Reacomodar los nombres cada vez que el mapa se mueve o hace zoom
     let pendiente = false;
+    let vivo = true;
     acomodar.current = () => {
       if (pendiente) return;
       pendiente = true;
       requestAnimationFrame(() => {
         pendiente = false;
+        if (!vivo) return; // este mapa ya se cerró
+        agrupar();
         const sel = seleccionRef.current;
         const lista = [];
         const marc = marcadores.current;
         if (sel && marc.get(sel)) lista.push(marc.get(sel).getElement());
         lista.push(pinHotel);
-        for (const [id, mk] of marc) if (id !== sel) lista.push(mk.getElement());
-        acomodarEtiquetas(lista);
+        const fijos = lista.length;
+        // primero los lugares estrella, luego las bolitas agrupadas y los pines pequeños
+        const otros = [...marc]
+          .filter(([id]) => id !== sel)
+          .map(([, mk]) => mk.getElement())
+          .filter((el) => el.style.display !== 'none');
+        otros.sort((a, b) => Number(a.classList.contains('pin-chico')) - Number(b.classList.contains('pin-chico')));
+        const estrellas = otros.filter((el) => !el.classList.contains('pin-chico'));
+        const chicos = otros.filter((el) => el.classList.contains('pin-chico'));
+        lista.push(...estrellas, ...[...grupos.current.values()].map((mk) => mk.getElement()), ...chicos);
+        acomodarEtiquetas(lista, fijos);
       });
     };
     m.on('move', () => acomodar.current());
@@ -304,10 +430,15 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     m.on('click', () => alClic.current?.(null));
 
     mapa.current = m;
+    const dejarDeSeguir = seguirUbicacion(m);
     if (mapaRef) mapaRef.current = m;
     return () => {
+      vivo = false;
+      clearTimeout(espera);
+      dejarDeSeguir();
       m.remove();
       marcadores.current.clear();
+      grupos.current.clear();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -361,7 +492,7 @@ export default function Mapa({ lugares, seleccionado, onSeleccionar, ruta, paddi
     if (!m || !seleccionado) return;
     const lugar = lugares.find((l) => l.id === seleccionado);
     if (!lugar) return;
-    const puntos = [HOTEL.coords, lugar.coords, ...(ruta?.geometry?.coordinates || [])];
+    const puntos = ruta?.geometry?.coordinates?.length ? [lugar.coords, ...ruta.geometry.coordinates] : [HOTEL.coords, lugar.coords];
     m.fitBounds(limitesDe(puntos), { padding: paddingSeguro(m, padding), maxZoom: 14, duration: 900 });
   }, [seleccionado, ruta, padding]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -374,20 +505,24 @@ export function irAlHotel(m) {
 }
 
 let marcadorUsuario = null;
-export function irAMiUbicacion(m) {
-  if (!m || !navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(
-    ({ coords }) => {
-      const p = [coords.longitude, coords.latitude];
-      if (!marcadorUsuario) {
-        const el = document.createElement('div');
-        el.className = 'pin-usuario';
-        marcadorUsuario = new maplibregl.Marker({ element: el });
-      }
-      marcadorUsuario.setLngLat(p).addTo(m);
-      m.flyTo({ center: p, zoom: 14, duration: 900 });
-    },
-    () => {},
-    { enableHighAccuracy: true, timeout: 8000 }
-  );
+function ponerMarcadorUsuario(m, p) {
+  if (!m || !p) return;
+  if (!marcadorUsuario) {
+    const el = document.createElement('div');
+    el.className = 'pin-usuario';
+    marcadorUsuario = new maplibregl.Marker({ element: el });
+  }
+  marcadorUsuario.setLngLat(p).addTo(m);
+}
+// Muestra el punto azul de "estás aquí" cada vez que se conoce la ubicación
+export function seguirUbicacion(m) {
+  ponerMarcadorUsuario(m, ubicacionActual());
+  return alCambiarUbicacion((p) => ponerMarcadorUsuario(m, p));
+}
+// Botón "Mi ubicación": pide la ubicación y lleva el mapa hasta ahí
+export async function irAMiUbicacion(m) {
+  const p = await pedirUbicacion();
+  if (!m || !p) return;
+  ponerMarcadorUsuario(m, p);
+  m.flyTo({ center: p, zoom: 14, duration: 900 });
 }

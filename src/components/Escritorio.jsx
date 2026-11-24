@@ -6,7 +6,7 @@ import { LineaPlan, TarjetaExperiencia } from './Vistas.jsx';
 import { CATEGORIAS, PLANES, LUGARES } from '../data/lugares.js';
 import { distanciaTexto, formatoKm, formatoMin, linkGoogleMaps, linkWhatsapp } from '../utils/helpers.js';
 
-const NOMBRE_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre]));
+const NOMBRE_CATEGORIA = { ...Object.fromEntries(CATEGORIAS.map((c) => [c.id, c.nombre])), hotel: 'Hotel' };
 
 // Foto del lugar (portada o la de la bolita del mapa)
 const fotoDe = (l) => (l.fotoPortada ? encodeURI(l.fotoPortada) : l.fotoPin ? encodeURI(l.fotoPin) : l.foto);

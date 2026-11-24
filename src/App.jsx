@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Mapa from './components/Mapa.jsx';
 import { LUGARES, lugarPorId } from './data/lugares.js';
-import { horaAtardecer, obtenerRuta, leerGuardados, escribirGuardados } from './utils/helpers.js';
+import {
+  horaAtardecer,
+  obtenerRuta,
+  leerGuardados,
+  escribirGuardados,
+  pedirUbicacion,
+  ubicacionActual,
+  alCambiarUbicacion,
+  ubicacionSiYaHayPermiso,
+} from './utils/helpers.js';
 import { CabeceraMovil, BarraCategorias, ControlesMapa, HojaLugares } from './components/Movil.jsx';
 import FichaLugar from './components/FichaLugar.jsx';
 import Bienvenida from './components/Bienvenida.jsx';
@@ -52,7 +61,15 @@ export default function App() {
     });
   }, []);
 
-  // Ruta por carretera al lugar seleccionado
+  // Ubicación del turista: se usa para que la ruta salga de donde esté
+  const [miUbicacion, setMiUbicacion] = useState(ubicacionActual);
+  useEffect(() => {
+    const quitar = alCambiarUbicacion(setMiUbicacion);
+    ubicacionSiYaHayPermiso();
+    return quitar;
+  }, []);
+
+  // Ruta por carretera al lugar seleccionado: desde tu ubicación (si la tenemos) o desde el hotel
   useEffect(() => {
     let vigente = true;
     if (!seleccionado) {
@@ -60,11 +77,12 @@ export default function App() {
       return;
     }
     const lugar = lugarPorId(seleccionado);
-    obtenerRuta(lugar.coords).then((r) => vigente && setRuta(r));
+    if (!ubicacionActual()) pedirUbicacion(); // la primera vez pregunta; si dice que no, sale del hotel
+    obtenerRuta(lugar.coords, miUbicacion || undefined).then((r) => vigente && setRuta(r && { ...r, desdeTi: Boolean(miUbicacion) }));
     return () => {
       vigente = false;
     };
-  }, [seleccionado]);
+  }, [seleccionado, miUbicacion]);
 
   const alternarGuardado = useCallback((id) => {
     setGuardados((prev) => {
@@ -155,7 +173,7 @@ export default function App() {
         <Mapa
           lugares={lugares}
           seleccionado={seleccionado}
-          onSeleccionar={setSeleccionado}
+          onSeleccionar={(id) => (id === 'hotel' ? abrirLugar('hotel') : setSeleccionado(id))}
           ruta={ruta}
           padding={padding}
           mapaRef={mapaRef}
